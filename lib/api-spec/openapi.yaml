@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Cyber Learning OS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: roadmap
+    description: Roadmap and learning structure
+  - name: tasks
+    description: Task management
+  - name: notes
+    description: Notes system
+  - name: portfolio
+    description: Portfolio items
+  - name: achievements
+    description: Achievements and badges
+  - name: analytics
+    description: Analytics and progress
+  - name: time
+    description: Time tracking
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,384 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ROADMAP
+  /roadmaps:
+    get:
+      operationId: listRoadmaps
+      tags: [roadmap]
+      summary: List all roadmaps
+      responses:
+        "200":
+          description: List of roadmaps
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Roadmap"
+
+  /roadmaps/{id}:
+    get:
+      operationId: getRoadmap
+      tags: [roadmap]
+      summary: Get roadmap with full structure
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Roadmap detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoadmapDetail"
+
+  /modules:
+    get:
+      operationId: listModules
+      tags: [roadmap]
+      summary: List modules for a roadmap
+      parameters:
+        - name: roadmapId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of modules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Module"
+
+  /days/{id}:
+    get:
+      operationId: getDay
+      tags: [roadmap]
+      summary: Get day with tasks and resources
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Day detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DayDetail"
+
+  /days/today:
+    get:
+      operationId: getTodayMission
+      tags: [roadmap]
+      summary: Get today's mission
+      responses:
+        "200":
+          description: Today's day mission
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DayDetail"
+
+  # TASKS
+  /tasks/{id}:
+    get:
+      operationId: getTask
+      tags: [tasks]
+      summary: Get task details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}/status:
+    patch:
+      operationId: updateTaskStatus
+      tags: [tasks]
+      summary: Update task status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskStatusUpdate"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}/resources:
+    get:
+      operationId: getTaskResources
+      tags: [tasks]
+      summary: Get resources for a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+  # TIME TRACKING
+  /time/start:
+    post:
+      operationId: startTimer
+      tags: [time]
+      summary: Start time tracking for a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TimerStart"
+      responses:
+        "201":
+          description: Timer started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeLog"
+
+  /time/stop:
+    post:
+      operationId: stopTimer
+      tags: [time]
+      summary: Stop time tracking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TimerStop"
+      responses:
+        "200":
+          description: Timer stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeLog"
+
+  # NOTES
+  /notes:
+    get:
+      operationId: listNotes
+      tags: [notes]
+      summary: List notes for a day
+      parameters:
+        - name: dayId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Note"
+    post:
+      operationId: createNote
+      tags: [notes]
+      summary: Create a note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "201":
+          description: Created note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+
+  /notes/{id}:
+    patch:
+      operationId: updateNote
+      tags: [notes]
+      summary: Update a note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteUpdate"
+      responses:
+        "200":
+          description: Updated note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+
+  # PORTFOLIO
+  /portfolio:
+    get:
+      operationId: listPortfolio
+      tags: [portfolio]
+      summary: List portfolio items
+      responses:
+        "200":
+          description: Portfolio items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PortfolioItem"
+    post:
+      operationId: createPortfolioItem
+      tags: [portfolio]
+      summary: Create portfolio item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortfolioInput"
+      responses:
+        "201":
+          description: Created portfolio item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioItem"
+
+  # ACHIEVEMENTS
+  /achievements:
+    get:
+      operationId: listAchievements
+      tags: [achievements]
+      summary: List all achievements with earned status
+      responses:
+        "200":
+          description: Achievements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Achievement"
+
+  # ANALYTICS
+  /analytics/overview:
+    get:
+      operationId: getAnalyticsOverview
+      tags: [analytics]
+      summary: Get analytics overview
+      responses:
+        "200":
+          description: Analytics overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsOverview"
+
+  /analytics/weekly:
+    get:
+      operationId: getWeeklyAnalytics
+      tags: [analytics]
+      summary: Get weekly completion analytics
+      responses:
+        "200":
+          description: Weekly analytics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeeklyStats"
+
+  /analytics/skills:
+    get:
+      operationId: getSkillsAnalytics
+      tags: [analytics]
+      summary: Get skill radar chart data
+      responses:
+        "200":
+          description: Skills breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillStat"
+
+  /analytics/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [analytics]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +424,368 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        githubUsername:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, name, email, createdAt]
+
+    Roadmap:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        totalDays:
+          type: integer
+        completedDays:
+          type: integer
+      required: [id, title, description, totalDays, completedDays]
+
+    RoadmapDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        modules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModuleWithWeeks"
+      required: [id, title, description, modules]
+
+    Module:
+      type: object
+      properties:
+        id:
+          type: integer
+        roadmapId:
+          type: integer
+        title:
+          type: string
+        order:
+          type: integer
+      required: [id, roadmapId, title, order]
+
+    ModuleWithWeeks:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        order:
+          type: integer
+        weeks:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeekWithDays"
+      required: [id, title, order, weeks]
+
+    WeekWithDays:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        weekNumber:
+          type: integer
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/DaySummary"
+      required: [id, title, weekNumber, days]
+
+    DaySummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        dayNumber:
+          type: integer
+        title:
+          type: string
+        objective:
+          type: string
+        estimatedHours:
+          type: number
+        completionPercent:
+          type: integer
+      required: [id, dayNumber, title, objective, estimatedHours, completionPercent]
+
+    DayDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        dayNumber:
+          type: integer
+        title:
+          type: string
+        objective:
+          type: string
+        estimatedHours:
+          type: number
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaskWithResources"
+      required: [id, dayNumber, title, objective, estimatedHours, tasks]
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        dayId:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [theory, lab, validation, deliverable, review]
+        status:
+          type: string
+          enum: [not_started, in_progress, completed, validated, mastered]
+        durationMinutes:
+          type: integer
+      required: [id, dayId, title, type, status, durationMinutes]
+
+    TaskWithResources:
+      type: object
+      properties:
+        id:
+          type: integer
+        dayId:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [theory, lab, validation, deliverable, review]
+        status:
+          type: string
+          enum: [not_started, in_progress, completed, validated, mastered]
+        durationMinutes:
+          type: integer
+        resources:
+          type: array
+          items:
+            $ref: "#/components/schemas/Resource"
+      required: [id, dayId, title, type, status, durationMinutes, resources]
+
+    TaskStatusUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [not_started, in_progress, completed, validated, mastered]
+      required: [status]
+
+    Resource:
+      type: object
+      properties:
+        id:
+          type: integer
+        taskId:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [article, lab, video, docs, challenge]
+        url:
+          type: string
+        platform:
+          type: string
+        difficulty:
+          type: string
+      required: [id, taskId, title, type, url, platform, difficulty]
+
+    TimeLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        taskId:
+          type: integer
+        startedAt:
+          type: string
+        endedAt:
+          type: ["string", "null"]
+        totalMinutes:
+          type: ["integer", "null"]
+      required: [id, userId, taskId, startedAt]
+
+    TimerStart:
+      type: object
+      properties:
+        taskId:
+          type: integer
+      required: [taskId]
+
+    TimerStop:
+      type: object
+      properties:
+        logId:
+          type: integer
+      required: [logId]
+
+    Note:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        dayId:
+          type: integer
+        content:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, userId, dayId, content, updatedAt]
+
+    NoteInput:
+      type: object
+      properties:
+        dayId:
+          type: integer
+        content:
+          type: string
+      required: [dayId, content]
+
+    NoteUpdate:
+      type: object
+      properties:
+        content:
+          type: string
+
+    PortfolioItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [writeup, report, script, tool]
+        description:
+          type: string
+        repositoryUrl:
+          type: ["string", "null"]
+        fileUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, userId, title, type, description, createdAt]
+
+    PortfolioInput:
+      type: object
+      properties:
+        title:
+          type: string
+        type:
+          type: string
+          enum: [writeup, report, script, tool]
+        description:
+          type: string
+        repositoryUrl:
+          type: string
+        fileUrl:
+          type: string
+      required: [title, type, description]
+
+    Achievement:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        earned:
+          type: boolean
+        earnedAt:
+          type: ["string", "null"]
+      required: [id, title, description, icon, earned]
+
+    AnalyticsOverview:
+      type: object
+      properties:
+        totalHours:
+          type: number
+        tasksCompleted:
+          type: integer
+        completionPercent:
+          type: integer
+        streakCount:
+          type: integer
+        totalTasks:
+          type: integer
+        activeDays:
+          type: integer
+      required: [totalHours, tasksCompleted, completionPercent, streakCount, totalTasks, activeDays]
+
+    WeeklyStats:
+      type: object
+      properties:
+        week:
+          type: string
+        completed:
+          type: integer
+        total:
+          type: integer
+      required: [week, completed, total]
+
+    SkillStat:
+      type: object
+      properties:
+        skill:
+          type: string
+        value:
+          type: integer
+        fullMark:
+          type: integer
+      required: [skill, value, fullMark]
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        timestamp:
+          type: string
+      required: [id, type, description, timestamp]

@@ -1,0 +1,474 @@
+Build a full-stack prototype web application called "Cyber Learning OS (CLOS)".
+
+Purpose:
+A mission-control style learning platform for cybersecurity and penetration testing learners following a structured 90-day roadmap.
+
+Core philosophy:
+- Hands-on first
+- Daily structured missions
+- Progress tracking
+- Validation-driven learning
+- Resource aggregation
+- Portfolio building
+
+Tech stack requirements:
+
+Frontend:
+- Next.js 15 (App Router)
+- TypeScript
+- TailwindCSS
+- shadcn/ui
+- Zustand for state management
+- Recharts for analytics charts
+
+Backend:
+- FastAPI (Python)
+- SQLAlchemy ORM
+- PostgreSQL
+- Alembic migrations
+- Pydantic schemas
+
+Storage:
+- Local file storage abstraction (prepare for S3 later)
+
+Authentication:
+- Supabase Auth integration
+
+Project architecture:
+
+Monorepo structure:
+
+/apps/web
+/apps/api
+/packages/types
+
+Main system modules:
+
+1. Authentication
+2. Roadmap engine
+3. Daily mission engine
+4. Progress tracking
+5. Resource management
+6. Validation system
+7. Portfolio system
+8. Analytics dashboard
+9. Notes system
+10. Achievement system
+
+==================================================
+FEATURE REQUIREMENTS
+==================================================
+
+1. AUTHENTICATION
+
+Implement:
+- Signup
+- Login
+- Logout
+- Session persistence
+- Protected routes
+
+User model:
+- id
+- name
+- email
+- avatar
+- github_username
+- created_at
+
+==================================================
+
+2. ROADMAP SYSTEM
+
+Create hierarchical roadmap structure:
+
+Roadmap
+→ Module
+→ Week
+→ Day
+→ Task
+
+Database schema:
+
+Roadmaps:
+- id
+- title
+- description
+
+Modules:
+- id
+- roadmap_id
+- title
+- order
+
+Weeks:
+- id
+- module_id
+- title
+- week_number
+
+Days:
+- id
+- week_id
+- day_number
+- title
+- objective
+- estimated_hours
+
+Tasks:
+- id
+- day_id
+- title
+- type
+- status
+- duration_minutes
+
+Task types:
+- theory
+- lab
+- validation
+- deliverable
+- review
+
+Seed database with sample cybersecurity roadmap data.
+
+==================================================
+
+3. DAILY MISSION VIEW
+
+Create a dedicated page:
+
+/dashboard/today
+
+Must display:
+
+- Today’s mission
+- Objective
+- Tasks checklist
+- Time estimation
+- Resource links
+- Deliverables
+- Validation requirements
+
+UI requirements:
+- Task cards
+- Progress bar
+- Start mission button
+- Timer widget
+- Complete task button
+
+==================================================
+
+4. PROGRESS TRACKING
+
+Track:
+
+Task progress:
+- not_started
+- in_progress
+- completed
+- validated
+- mastered
+
+Time tracking:
+Create time_logs table:
+
+- id
+- user_id
+- task_id
+- started_at
+- ended_at
+- total_minutes
+
+Dashboard metrics:
+- total hours
+- tasks completed
+- completion %
+- streak count
+
+==================================================
+
+5. RESOURCE SYSTEM
+
+Resources table:
+
+- id
+- task_id
+- title
+- type
+- url
+- platform
+- difficulty
+
+Resource types:
+- article
+- lab
+- video
+- docs
+- challenge
+
+Supported platforms:
+- TryHackMe
+- Hack The Box
+- PortSwigger
+- OverTheWire
+- YouTube
+- Docs
+
+Each task can have multiple resources.
+
+UI:
+Resource cards with:
+- title
+- type badge
+- external link button
+
+==================================================
+
+6. VALIDATION SYSTEM
+
+Validation types:
+
+Quiz validation:
+- multiple choice
+
+Text submission:
+- notes
+- explanations
+
+File submission:
+- screenshots
+- reports
+- pcaps
+
+Validation tables:
+
+validations:
+- id
+- task_id
+- type
+- instructions
+
+submissions:
+- id
+- user_id
+- validation_id
+- file_url
+- text_content
+- status
+
+Statuses:
+- pending
+- passed
+- failed
+
+==================================================
+
+7. NOTES SYSTEM
+
+Allow note-taking per day.
+
+Notes table:
+- id
+- user_id
+- day_id
+- content
+- updated_at
+
+Features:
+- markdown editor
+- autosave
+- preview mode
+
+==================================================
+
+8. PORTFOLIO SYSTEM
+
+Create portfolio page:
+
+/portfolio
+
+Track:
+- reports
+- scripts
+- writeups
+- projects
+
+Portfolio items table:
+- id
+- user_id
+- title
+- type
+- description
+- repository_url
+- file_url
+
+Types:
+- writeup
+- report
+- script
+- tool
+
+==================================================
+
+9. ACHIEVEMENT SYSTEM
+
+Achievements:
+- First mission completed
+- 7 day streak
+- 10 labs completed
+- First report submitted
+
+Tables:
+
+achievements
+user_achievements
+
+Display badges on dashboard.
+
+==================================================
+
+10. ANALYTICS DASHBOARD
+
+Dashboard page:
+
+/dashboard
+
+Widgets:
+
+- Progress overview
+- Weekly completion chart
+- Skill radar chart
+- Time spent chart
+- Recent activities
+- Upcoming tasks
+
+Charts:
+Use Recharts.
+
+Skill categories:
+- Networking
+- Linux
+- Web Security
+- Enumeration
+- Exploitation
+- Privilege Escalation
+- Active Directory
+- Reporting
+
+==================================================
+UI REQUIREMENTS
+==================================================
+
+Design style:
+- Dark theme
+- Cybersecurity aesthetic
+- Clean minimal dashboard
+- Responsive
+- Sidebar navigation
+- Top navbar
+
+Pages:
+
+/login
+/register
+/dashboard
+/dashboard/today
+/roadmap
+/roadmap/[day]
+/notes
+/portfolio
+/analytics
+/settings
+
+Sidebar items:
+- Dashboard
+- Today
+- Roadmap
+- Notes
+- Portfolio
+- Analytics
+- Achievements
+- Settings
+
+==================================================
+API REQUIREMENTS
+==================================================
+
+FastAPI routes:
+
+Auth:
+POST /auth/login
+POST /auth/register
+POST /auth/logout
+
+Roadmap:
+GET /roadmaps
+GET /roadmaps/{id}
+GET /days/{id}
+
+Tasks:
+GET /tasks/{id}
+PATCH /tasks/{id}/status
+
+Time:
+POST /time/start
+POST /time/stop
+
+Resources:
+GET /tasks/{id}/resources
+
+Notes:
+GET /notes/{day_id}
+POST /notes
+PATCH /notes/{id}
+
+Portfolio:
+GET /portfolio
+POST /portfolio
+
+Validation:
+POST /validation/submit
+GET /validation/{id}
+
+Analytics:
+GET /analytics/overview
+
+Achievements:
+GET /achievements
+
+==================================================
+IMPLEMENTATION REQUIREMENTS
+==================================================
+
+Build:
+- Full frontend pages
+- Full backend API
+- Database models
+- API integration hooks
+- Mock data seeding
+- Reusable components
+- Error states
+- Loading states
+- Empty states
+
+Generate:
+- README.md
+- .env.example
+- Dockerfiles
+- docker-compose.yml
+
+Include:
+- Setup instructions
+- Migration instructions
+- Seed instructions
+
+Important:
+- Prototype only
+- Clean architecture
+- Reusable code
+- Strong typing
+- Simple deployment
+
+Final output:
+Generate the complete project structure and all files.
